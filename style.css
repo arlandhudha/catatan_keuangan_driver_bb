@@ -1,0 +1,449 @@
+:root {
+    --latar: #eef2f8;
+    --kartu: #fff;
+    --tinta: #10213a;
+    --redup: #5b6b85;
+    --garis: #d6deeb;
+    --biru: #0f3d91;
+    --biru2: #1d63d8;
+    --hijau: #0b7a55;
+    --merah: #b8392a;
+    --atas: env(safe-area-inset-top, 0px);
+    --bawah: env(safe-area-inset-bottom, 0px);
+}
+* {
+    box-sizing: border-box;
+    margin: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+    height: 100%;
+}
+body {
+    background: var(--latar);
+    color: var(--tinta);
+    font:
+        16px/1.4 system-ui,
+        -apple-system,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    padding: calc(var(--atas) + 76px) 0 calc(var(--bawah) + 56px);
+    font-variant-numeric: tabular-nums;
+    font-variant-numeric: tabular-nums;
+}
+.atas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    background: var(--biru);
+    color: #fff;
+    padding: calc(var(--atas) + 10px) 16px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+.atas h1 {
+    font-size: 18px;
+    font-weight: 700;
+}
+.atas span {
+    font-size: 13px;
+    opacity: 0.8;
+}
+#view {
+    padding: 12px 12px 210px;
+    display: grid;
+    gap: 12px;
+}
+.kartu {
+    background: var(--kartu);
+    border: 1px solid var(--garis);
+    border-radius: 14px;
+    padding: 14px;
+    display: grid;
+    gap: 8px;
+}
+.kartu h2 {
+    font-size: 15px;
+}
+label {
+    font-size: 13px;
+    color: var(--redup);
+    font-weight: 600;
+}
+input,
+select {
+    width: 100%;
+    min-height: 48px;
+    border: 1.5px solid var(--garis);
+    border-radius: 10px;
+    padding: 0 12px;
+    font: inherit;
+    background: #fff;
+    color: var(--tinta);
+}
+input:focus,
+select:focus,
+button:focus-visible {
+    outline: 3px solid var(--biru2);
+    outline-offset: 1px;
+}
+.baris {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+.baris.tiga {
+    grid-template-columns: 1.3fr 1fr 48px;
+}
+button {
+    font: inherit;
+    min-height: 48px;
+    border: 0;
+    border-radius: 10px;
+    padding: 0 14px;
+    background: var(--biru2);
+    color: #fff;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+button.pucat {
+    background: #fff;
+    color: var(--biru);
+    border: 1.5px solid var(--garis);
+}
+button.kecil {
+    min-height: 40px;
+    padding: 0 10px;
+    background: transparent;
+    color: var(--merah);
+}
+.baris.dua {
+    grid-template-columns: 1fr 48px;
+}
+button.kecil.biru {
+    color: var(--biru2);
+}
+.info {
+    display: grid;
+    gap: 2px;
+    font-size: 14px;
+    color: var(--redup);
+}
+.info b {
+    color: var(--tinta);
+}
+.baca {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: var(--latar);
+    border: 1.5px dashed var(--garis);
+    font-weight: 700;
+}
+ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+}
+li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-top: 1px solid var(--garis);
+}
+li .nama {
+    flex: 1;
+}
+li .nilai {
+    font-weight: 700;
+}
+.kosong {
+    color: var(--redup);
+    font-size: 14px;
+    padding: 6px 0;
+}
+.hasil {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(var(--bawah) + 66px);
+    z-index: 4;
+    background: var(--biru);
+    color: #fff;
+    padding: 12px 16px;
+    display: grid;
+    gap: 2px;
+    border-radius: 18px;
+    box-shadow: 0 6px 20px rgba(15, 61, 145, 0.35);
+}
+.hasil span {
+    font-size: 13px;
+    opacity: 0.85;
+}
+.hasil strong {
+    font-size: 38px;
+    line-height: 1.1;
+}
+.hasil small {
+    font-size: 12px;
+    opacity: 0.8;
+}
+.hasil.minus strong {
+    color: #ffc2b8;
+}
+.nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    height: calc(var(--bawah) + 56px);
+    padding-bottom: var(--bawah);
+    background: #fff;
+    border-top: 1px solid var(--garis);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+}
+.nav button {
+    background: transparent;
+    color: var(--redup);
+    border-radius: 0;
+    min-height: 56px;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+}
+.nav button.aktif {
+    color: var(--biru2);
+}
+
+.button.bahaya {
+    background: var(--merah);
+}
+.seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+.seg button {
+    background: #fff;
+    color: var(--redup);
+    border: 1.5px solid var(--garis);
+    min-height: 42px;
+}
+.seg button.aktif {
+    background: var(--biru2);
+    color: #fff;
+    border-color: var(--biru2);
+}
+
+.kol.netral {
+    background: var(--latar);
+    color: var(--tinta);
+}
+.rekap .total {
+    font-size: 24px;
+    font-weight: 700;
+}
+.rekap .minus {
+    color: var(--merah);
+}
+.rekap dl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    font-size: 14px;
+    color: var(--redup);
+}
+.rekap dd {
+    text-align: right;
+    color: var(--tinta);
+}
+.sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(10, 20, 40, 0.5);
+    display: flex;
+    align-items: flex-end;
+}
+.sheet[hidden] {
+    display: none;
+}
+.sheet .isi {
+    background: #fff;
+    width: 100%;
+    max-height: 80%;
+    overflow: auto;
+    border-radius: 18px 18px 0 0;
+    padding: 16px 16px calc(var(--bawah) + 16px);
+    display: grid;
+    gap: 10px;
+}
+.sheet h2 {
+    font-size: 17px;
+}
+.ik {
+    flex: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .sheet .isi {
+        animation: naik 0.2s ease-out;
+    }
+}
+@keyframes naik {
+    from {
+        transform: translateY(24px);
+        opacity: 0;
+    }
+}
+
+.baris.tgl {
+    grid-template-columns: 48px 1fr 48px;
+}
+.rekap summary {
+    list-style: none;
+    cursor: pointer;
+    display: grid;
+    gap: 10px;
+}
+.rekap summary::-webkit-details-marker {
+    display: none;
+}
+.kepala {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.kepala h2 {
+    flex: 1;
+}
+.bersih {
+    font-weight: 700;
+    text-align: right;
+    display: grid;
+}
+.bersih small {
+    font-size: 11px;
+    color: var(--redup);
+    font-weight: 600;
+}
+.bersih.minus {
+    color: var(--merah);
+}
+.rot {
+    display: flex;
+    color: var(--redup);
+    transition: transform 0.2s;
+}
+details[open] .rot {
+    transform: rotate(180deg);
+}
+.dua {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+.kol {
+    border-radius: 10px;
+    padding: 10px;
+    display: grid;
+    gap: 4px;
+    align-content: start;
+}
+.kol small {
+    font-size: 12px;
+    font-weight: 600;
+}
+.kol strong {
+    font-size: 18px;
+}
+.kol.masuk {
+    background: #e6f4ee;
+    color: var(--hijau);
+}
+.kol.keluar {
+    background: #fbeae7;
+    color: var(--merah);
+}
+.kol dl {
+    color: var(--tinta);
+    font-size: 13px;
+}
+.rinci {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--garis);
+}
+.rinci dt {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.hasil[hidden] {
+    display: none;
+}
+
+.atas > div {
+    min-width: 0;
+}
+.atas h1 {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.atas small {
+    display: block;
+    font-size: 13px;
+    opacity: 0.85;
+    font-weight: 500;
+}
+.welcome {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: var(--biru);
+    display: flex;
+    align-items: center;
+    padding: calc(var(--atas) + 24px) 24px calc(var(--bawah) + 24px);
+}
+.isi-welcome {
+    background: #fff;
+    border-radius: 18px;
+    padding: 20px;
+    display: grid;
+    gap: 10px;
+    width: 100%;
+}
+.isi-welcome h1 {
+    font-size: 24px;
+}
+.isi-welcome p {
+    color: var(--redup);
+    font-size: 14px;
+}
+
+.atas small:empty {
+    display: none;
+}
+
+.ya {
+    color: var(--hijau);
+    font-weight: 600;
+}
+.tidak {
+    color: var(--merah);
+    font-weight: 600;
+}
