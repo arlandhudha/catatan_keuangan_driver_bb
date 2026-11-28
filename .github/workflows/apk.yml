@@ -1,14 +1,14 @@
 name: Catatan Keuangan BB APK
 
 on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
+workflow_dispatch:
+push:
+branches:
+- main
 
 permissions:
-  contents: read
-  
+contents: read
+
 jobs:
 apk:
 runs-on: ubuntu-latest
@@ -69,9 +69,3 @@ steps:
     with:
       name: catatan-keuangan-bb-apk
       path: catatan-keuangan-bb.apk
-
-  - name: Terbitkan di Releases
-    if: startsWith(github.ref, 'refs/tags/')
-    uses: softprops/action-gh-release@v2
-    with:
-      files: catatan-keuangan-bb.apk
