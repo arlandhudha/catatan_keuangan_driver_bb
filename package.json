@@ -2,6 +2,9 @@
   "name": "catatan-keuangan-bb",
   "version": "1.0.0",
   "private": true,
+  "scripts": {
+    "copy-web": "mkdir -p www && cp index.html style.css icon.js app.js www/"
+  },
   "dependencies": {
     "@capacitor/android": "^8.0.0",
     "@capacitor/core": "^8.0.0",
