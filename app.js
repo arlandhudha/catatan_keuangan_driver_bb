@@ -434,6 +434,7 @@ const DB = (() => {
     ambil: (s, k) => tx(s, "readonly", o => o.get(k)),
     semua: s => tx(s, "readonly", o => o.getAll()),
     simpan: (s, v) => tx(s, "readwrite", o => o.put(v)),
+    simpanBanyak: (s, arr) => tx(s, "readwrite", o => { arr.forEach(v => o.put(v)); return {}; }),
     hapus: (s, k) => tx(s, "readwrite", o => o.delete(k)),
     bersih: s => tx(s, "readwrite", o => o.clear())
   };
@@ -577,8 +578,10 @@ function perbaruiHeader() {
 
 const NAMA_BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 
+let selesaiSambutan = null;
 function layarSelamatDatang() {
   return new Promise(ok => {
+    selesaiSambutan = ok;
     const el = document.createElement("div");
     el.className = "welcome";
     el.innerHTML = `
@@ -614,6 +617,7 @@ function layarSelamatDatang() {
       await DB.simpan("pengaturan", { k: "masaKerja", v: MASA });
       await DB.simpan("pengaturan", { k: "planning", v: $("#wPlanning").value });
       el.remove();
+      selesaiSambutan = null;
       ok();
     };
   });
@@ -924,13 +928,13 @@ function pasangTarikRefresh() {
   });
 }
 
-function toast(teks) {
+function toast(teks, ms = 2000) {
   let t = $("#toast");
   if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; document.body.appendChild(t); }
   t.textContent = teks;
   t.hidden = false;
   clearTimeout(toast.t);
-  toast.t = setTimeout(() => (t.hidden = true), 2000);
+  toast.t = setTimeout(() => (t.hidden = true), ms);
 }
 
 function pasangTombolKembali() {
@@ -997,22 +1001,37 @@ function pilihFileImpor() {
   inp.accept = "application/json";
   inp.onchange = async () => {
     const f = inp.files[0];
-    if (!f || f.size > 10000000) return;
+    if (!f) return;
+    toast("Membaca file…", 4000);
     try {
       const data = JSON.parse(await f.text());
       const hari = (Array.isArray(data.hari) ? data.hari : []).map(bersihkanHari).filter(Boolean);
       const set = (Array.isArray(data.pengaturan) ? data.pengaturan : []).map(bersihkanPengaturan).filter(Boolean);
       if (!hari.length && !set.length) throw new Error("kosong");
       if (!confirm(`Impor ${hari.length} catatan harian? Catatan dengan tanggal yang sama akan ditimpa.`)) return;
-      for (const p of set) await DB.simpan("pengaturan", p);
-      for (const h of hari) await DB.simpan("hari", h);
-      document.querySelector(".welcome")?.remove();
+      toast("Memulihkan data…", 8000);
+      await DB.simpanBanyak("pengaturan", set);
+      await DB.simpanBanyak("hari", hari);
       tab = "beranda"; tanggalAktif = kunciHari();
-      await mulaiAplikasi();
+      if (document.querySelector(".welcome") && selesaiSambutan) {
+        NAMA = (await DB.ambil("pengaturan", "nama"))?.v || "";
+        const m = (await DB.ambil("pengaturan", "masaKerja"))?.v;
+        if (!NAMA || !m?.mulai) { alert("File cadangan ini tidak berisi nama dan masa kerja. Isi data awal secara manual."); return; }
+        MASA = m;
+        document.querySelector(".welcome").remove();
+        const lanjut = selesaiSambutan; selesaiSambutan = null; lanjut();
+      } else {
+        document.querySelector(".welcome")?.remove();
+        await mulaiAplikasi();
+      }
+      
+      toast("Data berhasil dipulihkan");
     } catch (e) {
       alert("File tidak dikenali. Pilih file cadangan JSON dari aplikasi ini.");
     }
   };
+  window.addEventListener("focus", () => toast("Membaca file…", 8000), { once: true });
+  inp.oncancel = () => { const t = $("#toast"); if (t) t.hidden = true; };
   inp.click();
 }
 
@@ -1294,6 +1313,7 @@ async function mulaiAplikasi() {
   document.querySelector('[data-tab="pengaturan"]').innerHTML = ikon("atur", 22) + "Pengaturan";
   $("#tgl").textContent = new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" });
 
+  pasangTombolKembali();
   await DB.buka();
   await muatAturanLokal();
   await mulaiAplikasi();
@@ -1305,5 +1325,4 @@ async function mulaiAplikasi() {
   kirimPing();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") kirimPing(); });
   pasangTarikRefresh();
-  pasangTombolKembali();
 })();
