@@ -19,7 +19,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -33,9 +33,9 @@ jobs:
       - name: Siapkan Web Assets
         run: npm run copy-web
 
-      - name: Add & Sync Android
+      - name: Tambah platform Android
         run: |
-          npx cap add android || true
+          if [ ! -d android ]; then npx cap add android; fi
       - name: Siapkan ikon dan splash
         run: |
           node .github/siapkan-aset.js
