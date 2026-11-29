@@ -4,7 +4,7 @@ const WARNA = "#0f3d91";
 const BENING = { r: 0, g: 0, b: 0, alpha: 0 };
 
 (async () => {
-  await sharp("assets/icon.png").resize(1024, 1024, { fit: "contain", background: BENING })
+  await sharp("assets/icon.png").resize(1024, 1024, { fit: "contain", background: WARNA })
     .png().toFile("assets/icon-only.png");
   await sharp("assets/icon.png").resize(640, 640, { fit: "contain", background: BENING })
     .extend({ top: 192, bottom: 192, left: 192, right: 192, background: BENING })
