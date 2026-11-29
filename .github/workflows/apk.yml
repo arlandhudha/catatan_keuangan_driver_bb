@@ -19,7 +19,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22  # <-- DIUBAH DARI 20 KE 22
+          node-version: 20
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -36,6 +36,10 @@ jobs:
       - name: Add & Sync Android
         run: |
           npx cap add android || true
+      - name: Siapkan ikon dan splash
+        run: |
+          node .github/siapkan-aset.js
+          npx capacitor-assets generate --android
           npx cap sync android
 
       - name: Nomor versi
