@@ -1,32 +1,44 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <meta name="theme-color" content="#0f3d91">
-  <title>Catatan Keuangan Pengemudi Bluebird</title>
-  <link rel="stylesheet" 
-        href="style.css?v=1.3">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0f3d91">
+<title>Catatan Keuangan Pengemudi Bluebird</title>
+<link rel="stylesheet" href="style.css?v=1.5">
 </head>
 <body>
-<header class="atas"><div><small id="salam"></small><h1 id="judul">Catatan</h1><small id="subjudul"></small></div><span id="tgl"></span></header>
-  <main id="view"></main>
 
-  <div id="hasil" class="hasil">
+<header class="atas">
+  <div>
+    <small id="salam"></small>
+    <h1 id="judul">Catatan</h1>
+    <small id="subjudul"></small>
+  </div>
+  <div id="tgl"></div>
+</header>
+
+<div class="saldo-sticky" id="saldoSticky">
+  <div class="saldo-kartu" id="hasil">
     <span>Total Saldo</span>
     <strong id="total">Rp 0</strong>
-    <small id="rincian"></small>
   </div>
+</div>
 
-  <nav class="nav">
-    <button data-tab="beranda" class="aktif"></button>
-    <button data-tab="rekap"></button>
-    <button data-tab="pengaturan"></button>
-  </nav>
+<main id="view"></main>
 
-  <div id="sheet" class="sheet" hidden><div class="isi" id="sheetIsi"></div></div>
+<nav class="nav">
+  <button data-tab="beranda"></button>
+  <button data-tab="rekap"></button>
+  <button data-tab="kalkulator"></button>
+  <button data-tab="pengaturan"></button>
+</nav>
 
-  <script src="icon.js?v=1.3"></script>
-  <script src="app.js?v=1.3"></script>
+<div id="sheet" class="sheet" hidden>
+  <div id="sheetIsi" class="isi"></div>
+</div>
+
+<script src="icon.js?v=1.5"></script>
+<script src="app.js?v=1.5"></script>
 </body>
 </html>
