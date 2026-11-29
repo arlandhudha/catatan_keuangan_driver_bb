@@ -2,7 +2,6 @@
   "appId": "com.catatankeuangan.bb",
   "appName": "Catatan Keuangan BB",
   "webDir": "www",
-  "bundledWebRuntime": false
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 1500,
