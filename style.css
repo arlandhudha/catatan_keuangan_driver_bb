@@ -55,7 +55,7 @@ body {
     opacity: 0.8;
 }
 #view {
-    padding: 12px 12px 210px;
+    padding: 12px 12px 70px;
     display: grid;
     gap: 12px;
 }
@@ -379,7 +379,8 @@ details[open] .rot {
 }
 .kol dl {
     color: var(--tinta);
-    font-size: 13px;
+    font-size: 12px;
+    gap: 2px 6px;
 }
 .rinci {
     margin-top: 10px;
@@ -416,7 +417,9 @@ details[open] .rot {
     z-index: 30;
     background: var(--biru);
     display: flex;
+    flex-direction: column;
     align-items: center;
+    justify-content: center;
     padding: calc(var(--atas) + 24px) 24px calc(var(--bawah) + 24px);
 }
 .isi-welcome {
@@ -434,11 +437,44 @@ details[open] .rot {
     color: var(--redup);
     font-size: 14px;
 }
-
+/* === WELCOME FOOTER === */
+.welcome-footer {
+    width: 100%;
+    margin-top: 16px;
+    text-align: center;
+    font-size: 12px;
+    color: #fff;
+    opacity: 0.8;
+}
 .atas small:empty {
     display: none;
 }
 
+/* === WELCOME BRAND === */
+.welcome-brand {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 3px;
+    margin-bottom: 10px;
+    color: var(--biru);
+}
+
+.welcome-brand .ik {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 5px;
+}
+
+.welcome-brand h2 {
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.welcome-brand p {
+    font-size: 14px;
+    color: var(--redup);
+}
 .ya {
     color: var(--hijau);
     font-weight: 600;
@@ -446,4 +482,72 @@ details[open] .rot {
 .tidak {
     color: var(--merah);
     font-weight: 600;
+}
+
+.baris.cari { grid-template-columns: 1fr auto; }
+.tgt {
+    padding: 8px 0;
+    border-top: 1px solid var(--garis);
+    font-size: 15px;
+    color: var(--tinta);
+    line-height: 1.5;
+}
+
+/* === TENTANG APLIKASI === */
+.tentang-aplikasi p {
+    font-size: 14px;
+    color: var(--redup);
+    line-height: 1.6;
+}
+
+.tentang-footer {
+    display: grid;
+    gap: 3px;
+    padding-top: 10px;
+    margin-top: 4px;
+    border-top: 1px solid var(--garis);
+    font-size: 12px;
+    color: var(--redup);
+    text-align: center;
+}
+
+html, body { overscroll-behavior-y: contain; }
+
+.ptr {
+    position: fixed;
+    left: 0;
+    right: 0;
+    z-index: 6;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+.ptr .bulat {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--biru2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 10px rgba(15, 61, 145, 0.3);
+}
+.ptr.putar .ik { animation: putar 0.8s linear infinite; }
+@keyframes putar { to { transform: rotate(360deg); } }
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--bawah) + 190px);
+    transform: translateX(-50%);
+    background: rgba(16, 33, 58, 0.92);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    z-index: 40;
+    pointer-events: none;
 }
