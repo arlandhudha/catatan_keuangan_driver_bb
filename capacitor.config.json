@@ -3,4 +3,12 @@
   "appName": "Catatan Keuangan BB",
   "webDir": "www",
   "bundledWebRuntime": false
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": true,
+      "backgroundColor": "#0f3d91",
+      "showSpinner": false
+    }
+  }
 }
