@@ -17,8 +17,16 @@ let PLANNING = {
         { dari: "06:00", sampai: "07:00", tabel: [{ minArgo: 1100000, nominal: 25000 }] },
         { dari: "06:00", sampai: "07:00", tabel: [{ minArgo: 1300000, nominal: 35000 }] }
       ],
-      bebas: { minArgo: 1500000, nominal: 55000 }
+    bebas: { minArgo: 1500000, nominal: 55000 }
     },
+    absensiAkhirPekan: {
+      jendela: [
+        { dari: "02:45", sampai: "09:00", tabel: [{ minArgo: 900000, nominal: 25000 }] },
+        { dari: "02:45", sampai: "09:00", tabel: [{ minArgo: 1100000, nominal: 35000 }] },
+        { dari: "02:45", sampai: "09:00", tabel: [{ minArgo: 1300000, nominal: 45000 }] }
+            ],
+          bebas: { minArgo: 1500000, nominal: 55000 }
+        },
 
     bonus: {
       dasar: "totalArgo",
@@ -61,6 +69,15 @@ let PLANNING = {
       ],
       bebas: { minArgo: 1500000, nominal: 55000 }
     },
+    
+    absensiAkhirPekan: {
+      jendela: [
+        { dari: "02:45", sampai: "09:00", tabel: [{ minArgo: 900000, nominal: 25000 }] },
+        { dari: "02:45", sampai: "09:00", tabel: [{ minArgo: 1100000, nominal: 35000 }] },
+        { dari: "02:45", sampai: "09:00", tabel: [{ minArgo: 1300000, nominal: 45000 }] }
+            ],
+          bebas: { minArgo: 1500000, nominal: 55000 }
+        },
 
     bonus: {
       dasar: "totalArgo",
@@ -103,6 +120,15 @@ let PLANNING = {
       ],
       bebas: { minArgo: 1500000, nominal: 55000 }
     },
+    
+    absensiAkhirPekan: {
+      jendela: [
+        { dari: "02:45", sampai: "09:00", tabel: [{ minArgo: 900000, nominal: 25000 }] },
+        { dari: "02:45", sampai: "09:00", tabel: [{ minArgo: 1100000, nominal: 35000 }] },
+        { dari: "02:45", sampai: "09:00", tabel: [{ minArgo: 1300000, nominal: 45000 }] }
+            ],
+          bebas: { minArgo: 1500000, nominal: 55000 }
+        },
 
     bonus: {
       dasar: "totalArgo",
@@ -143,6 +169,14 @@ let PLANNING = {
       ],
       bebas: { minArgo: 800000, nominal: 50000 }
     },
+    
+    absensiAkhirPekan: {
+      jendela: [
+        { dari: "02:45", sampai: "09:00", tabel: [{ minArgo: 650000, nominal: 30000 }] },
+        { dari: "02:45", sampai: "09:00", tabel: [{ minArgo: 700000, nominal: 40000 }] }
+            ],
+          bebas: { minArgo: 800000, nominal: 50000 }
+        },
 
     bonus: {
       dasar: "totalArgo",
@@ -185,6 +219,14 @@ let PLANNING = {
       ],
       bebas: { minArgo: 800000, nominal: 50000 }
     },
+    
+    absensiAkhirPekan: {
+      jendela: [
+        { dari: "02:45", sampai: "09:00", tabel: [{ minArgo: 650000, nominal: 30000 }] },
+        { dari: "02:45", sampai: "09:00", tabel: [{ minArgo: 700000, nominal: 40000 }] }
+            ],
+          bebas: { minArgo: 800000, nominal: 50000 }
+        },
 
     bonus: {
       dasar: "totalArgo",
@@ -227,6 +269,14 @@ let PLANNING = {
       ],
       bebas: { minArgo: 800000, nominal: 45000 }
     },
+    
+    absensiAkhirPekan: {
+      jendela: [
+        { dari: "02:45", sampai: "09:00", tabel: [{ minArgo: 650000, nominal: 10000 }] },
+        { dari: "02:45", sampai: "09:00", tabel: [{ minArgo: 700000, nominal: 30000 }] }
+            ],
+          bebas: { minArgo: 800000, nominal: 45000 }
+        },
 
     bonus: {
       dasar: "totalArgo",
@@ -269,6 +319,14 @@ let PLANNING = {
       ],
       bebas: { minArgo: 800000, nominal: 65000 }
     },
+    
+    absensiAkhirPekan: {
+      jendela: [
+        { dari: "02:45", sampai: "09:00", tabel: [{ minArgo: 650000, nominal: 30000 }] },
+        { dari: "02:45", sampai: "09:00", tabel: [{ minArgo: 700000, nominal: 55000 }] }
+            ],
+          bebas: { minArgo: 800000, nominal: 65000 }
+        },
 
     bonus: {
       dasar: "totalArgo",
@@ -344,6 +402,7 @@ function aturanValid(d) {
         p.absensi &&
         Array.isArray(p.absensi.jendela) &&
         p.absensi.bebas &&
+        (!p.absensiAkhirPekan || (Array.isArray(p.absensiAkhirPekan.jendela) && p.absensiAkhirPekan.bebas)) &&
         p.bonus &&
         Array.isArray(p.bonus.tingkat)
       )
@@ -415,7 +474,7 @@ const DB = (() => {
 
 // ==== PERHITUNGAN ===
 const rp = n =>
-    (n < 0 ? "-Rp " : "Rp ") + Math.abs(Math.round(n)).toLocaleString("id-ID");
+    (n < 0 ? "-Rp\u00A0" : "Rp\u00A0") + Math.abs(Math.round(n)).toLocaleString("id-ID");
 const angka = v => Number(String(v).replace(/\D/g, "")) || 0;
 const menit = j => {
     const [a, b] = j.split(":").map(Number);
@@ -462,10 +521,12 @@ function hitungAbsensi(a, jam, argo) {
     return terbaik;
 }
 
+const akhirPekan = tgl => { const d = tglDari(tgl).getDay(); return d === 0 || d === 6; };
+
 function hitungHari(h) {
     const L = PL(h.tanggal)[h.planning];
     const komisi = L ? hitungKomisi(L.komisi, h.argo) : 0;
-    const absensi = L ? hitungAbsensi(L.absensi, h.jamAbsen, h.argo) : 0;
+    const absensi = L ? hitungAbsensi((akhirPekan(h.tanggal) && L.absensiAkhirPekan) || L.absensi, h.jamAbsen, h.argo) : 0;
     const keluar = h.pengeluaran.reduce((s, p) => s + p.nominal, 0);
     return {
         komisi,
@@ -591,16 +652,21 @@ function perbaruiHeader() {
 
 const NAMA_BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
+
 function layarSelamatDatang() {
     return new Promise(ok => {
         const el = document.createElement("div");
         el.className = "welcome";
         el.innerHTML = `<div class="isi-welcome">
-      <h1>Selamat datang</h1>
+      <div class="welcome-brand">
+        ${ikon("logo", 42)}
+        <h2>Catatan Keuangan</h2>
+        <p>Pengemudi Bluebird</p>
+      </div>
       <p>Isi nama dan pilih planning taksimu. Data tersimpan di HP ini.</p>
       <label for="wNama">Nama</label>
       <input id="wNama" placeholder="Nama kamu" autocomplete="given-name" maxlength="30" value="${NAMA}">
-           <label>Bergabung sejak</label>
+      <label>Bergabung sejak</label>
       <div class="baris">
         <select id="wBulan"><option value="">Bulan</option>${NAMA_BULAN.map((n, i) => `<option value="${String(i + 1).padStart(2, "0")}">${n}</option>`).join("")}</select>
         <select id="wTahun"><option value="">Tahun</option>${Array.from({ length: 41 }, (_, i) => new Date().getFullYear() - i).map(y => `<option value="${y}">${y}</option>`).join("")}</select>
@@ -609,23 +675,28 @@ function layarSelamatDatang() {
       <select id="wPlanning">${Object.entries(PLANNING)
           .map(([id, l]) => `<option value="${id}">${l.nama}</option>`)
           .join("")}</select>
-            <button id="wOk">OK</button>
-      <button class="pucat" id="wImpor">${ikon("unggah")} Pulihkan dari file cadangan</button></div>`;
+      <button id="wOk">OK</button>
+      <button class="pucat" id="wImpor">${ikon("unggah")} Pulihkan dari file cadangan</button>
+    </div>
+    <div class="welcome-footer">Versi 1.2</div>`;
+
         document.body.appendChild(el);
-        $("#wImpor").onclick = pilihFileImpor;        
+        $("#wImpor").onclick = pilihFileImpor;
+
         $("#wOk").onclick = async () => {
             const nama = $("#wNama").value.trim();
-            
-                        if (!nama) { $("#wNama").focus(); return; }
-      if (!$("#wBulan").value || !$("#wTahun").value) { $("#wBulan").focus(); return; }
-      NAMA = nama;
-      await DB.simpan("pengaturan", { k: "nama", v: nama });
-      MASA = { mulai: `${$("#wTahun").value}-${$("#wBulan").value}-01` };
-      
-      MASA = { mulai: `${$("#wTahun").value}-${$("#wBulan").value}-01` };
-      await DB.simpan("pengaturan", { k: "masaKerja", v: MASA });
-      
-      
+            if (!nama) {
+                $("#wNama").focus();
+                return;
+            }
+            if (!$("#wBulan").value || !$("#wTahun").value) {
+                $("#wBulan").focus();
+                return;
+            }
+            NAMA = nama;
+            await DB.simpan("pengaturan", { k: "nama", v: nama });
+            MASA = { mulai: `${$("#wTahun").value}-${$("#wBulan").value}-01` };
+            await DB.simpan("pengaturan", { k: "masaKerja", v: MASA });
             await DB.simpan("pengaturan", {
                 k: "planning",
                 v: $("#wPlanning").value
@@ -635,6 +706,7 @@ function layarSelamatDatang() {
         };
     });
 }
+
 
 const SEKSI = {
     tips: { daftar: "tipsItems", judul: "Tips tamu" },
@@ -897,47 +969,42 @@ const kolomMasa = (b, tahun) => {
   return i === -1 ? Math.max(0, batas.length - 1) : i;
 };
 
-const sisaHari = (akhir, hs) => {
-  const selisih = Math.round((tglDari(akhir) - tglDari(kunciHari())) / 864e5);
-  const sudah = hs.some(x => x.tanggal === kunciHari() && x.argo > 0);
-  return Math.max(0, selisih + (sudah ? 0 : 1));
-};
+let TARGET_HARI = { bulanan: "", bmk: "" };
 
-function kartuTarget(mode, semua) {
+function kartuTarget(mode) {
+  if (mode !== "bulanan" && mode !== "bmk") return "";
+  return `<section class="kartu rekap"><h2>${mode === "bmk" ? "Hitung sisa target BMK" : "Hitung sisa target bonus bulanan"}</h2>
+    <label for="tgtHari">Isi sisa hari kerja kamu</label>
+    <div class="baris cari">
+      <input id="tgtHari" type="number" inputmode="numeric" min="1" max="31" placeholder="Contoh: 3" value="${TARGET_HARI[mode]}">
+      <button id="tgtOk">Hitung</button>
+    </div>
+    <div id="tgtHasil" class="info"></div></section>`;
+}
+
+function hasilTarget(mode, semua, d) {
   const hariIni = kunciHari();
-  const L = mode === "bmk" ? PL(periodeBmk(hariIni))[H.planning] : PL(hariIni.slice(0, 7) + "-01")[H.planning];
-  if (!L) return "";
-  let isi = "", judul = "", catatan = "";
-  if (mode === "bulanan" && L.bonus) {
-    const bln = hariIni.slice(0, 7), d = tglDari(hariIni);
-    const hs = semua.filter(h => h.tanggal.slice(0, 7) === bln && h.planning === H.planning);
-    const total = hs.reduce((s, h) => s + h.argo, 0);
-    const sisa = sisaHari(kunciHari(new Date(d.getFullYear(), d.getMonth() + 1, 0)), hs);
-    isi = `<dt>Argo bulan ini</dt><dd>${rp(total)}</dd>` + L.bonus.tingkat.map(t => {
+  if (mode === "bulanan") {
+    const bln = hariIni.slice(0, 7), L = PL(bln + "-01")[H.planning];
+    if (!L?.bonus) return "Aturan bonus planning ini belum diisi.";
+    const total = semua.filter(h => h.tanggal.slice(0, 7) === bln && h.planning === H.planning).reduce((s, h) => s + h.argo, 0);
+    return L.bonus.tingkat.map(t => {
       const kurang = t.minTarget - total;
-      const hasil = kurang <= 0 ? '<span class="ya">tercapai</span>' : !sisa ? '<span class="tidak">tidak terkejar</span>' : `${rp(kurang / sisa)} / hari`;
-      return `<dt>Target ${rp(t.minTarget)} (bonus ${rp(t.nominal)})</dt><dd>${hasil}</dd>`;
+      return `<div class="tgt"><b>Bonus ${rp(t.nominal)}</b> (target argo ${rp(t.minTarget)})<br>` +
+        (kurang <= 0 ? '<span class="ya">Sudah tercapai</span>' : `Cari argo <b>${rp(kurang / d)}</b> per hari`) + "</div>";
     }).join("");
-    judul = `Target bonus bulanan (sisa ${sisa} hari)`;
-    catatan = "Dihitung jika bekerja setiap hari sampai akhir bulan.";
-  } else if (mode === "bmk" && L.bmk) {
-    const mulai = periodeBmk(hariIni), a = tglDari(mulai), b = L.bmk;
-    const akhir = kunciHari(new Date(a.getFullYear(), a.getMonth() + 1, BMK_MULAI - 1));
-    const hs = semua.filter(h => periodeBmk(h.tanggal) === mulai && h.planning === H.planning);
-    const kerja = hs.filter(h => h.argo > 0), n = kerja.length, T = kerja.reduce((s, h) => s + h.argo, 0);
-    const sisa = sisaHari(akhir, hs), kolom = kolomMasa(b, masaKerja(hariIni));
-    isi = `<dt>Hari kerja / rata-rata</dt><dd>${n} hari / ${rp(n ? T / n : 0)}</dd>` + b.tingkat.map(t => {
-      const d = Math.max(t.minTarget - n, 1), x = (b.minRata * (n + d) - T) / d;
-      const nom = Array.isArray(t.nominal) ? (t.nominal[kolom] ?? 0) : t.nominal;
-      const hasil = n >= t.minTarget && T / n >= b.minRata ? '<span class="ya">tercapai</span>'
-        : d > sisa ? '<span class="tidak">tidak terkejar</span>'
-        : x <= 0 ? '<span class="ya">aman</span>' : `${rp(x)} / hari`;
-      return `<dt>${t.minTarget} hari (BMK ${rp(nom)}): kerja ${d} hari lagi</dt><dd>${hasil}</dd>`;
-    }).join("");
-    judul = `Target BMK (sisa ${sisa} hari)`;
-    catatan = `Argo per hari adalah rata-rata yang harus dicapai di hari kerja sisanya, supaya rata-rata akhir minimal ${rp(b.minRata)}.`;
-  } else return "";
-  return `<section class="kartu rekap"><h2>${judul}</h2><dl>${isi}</dl><div class="info">${catatan}</div></section>`;
+  }
+  const mulai = periodeBmk(hariIni), b = PL(mulai)[H.planning]?.bmk;
+  if (!b) return "Aturan BMK planning ini belum diisi.";
+  const hs = semua.filter(h => periodeBmk(h.tanggal) === mulai && h.planning === H.planning && h.argo > 0);
+  const n = hs.length, T = hs.reduce((s, h) => s + h.argo, 0), N = n + d;
+  const tingkat = b.tingkat.slice().sort((x, y) => x.minTarget - y.minTarget).filter(t => N >= t.minTarget).pop();
+  let out = `<div class="tgt">Hari kerja: ${n} + ${d} = <b>${N} hari</b></div>`;
+  if (!tingkat) return out + `<div class="tgt tidak">Belum cukup untuk BMK (minimal ${Math.min(...b.tingkat.map(t => t.minTarget))} hari kerja)</div>`;
+  const nom = Array.isArray(tingkat.nominal) ? (tingkat.nominal[kolomMasa(b, masaKerja(hariIni))] ?? 0) : tingkat.nominal;
+  const x = (b.minRata * N - T) / d;
+  return out + `<div class="tgt"><b>BMK ${rp(nom)}</b> (tingkat ${tingkat.minTarget} hari)<br>` +
+    (x <= 0 ? '<span class="ya">Rata-rata argo sudah aman</span>' : `Cari argo <b>${rp(x)}</b> per hari`) + "</div>";
 }
 
 async function eksporData() {
@@ -945,10 +1012,19 @@ async function eksporData() {
     pengaturan: await DB.semua("pengaturan"), hari: await DB.semua("hari") };
   const isi = JSON.stringify(data, null, 2);
   const nama = `catatan-keuangan-bluebird-${kunciHari().split("-").reverse().join("-")}.json`;
-  const P = window.Capacitor?.Plugins;
-  if (P?.Filesystem && P?.Share) {
-    const r = await P.Filesystem.writeFile({ path: nama, data: isi, directory: "CACHE", encoding: "utf8" });
-    await P.Share.share({ title: nama, url: r.uri, dialogTitle: "Simpan atau kirim file cadangan" });
+  const FS = window.Capacitor?.Plugins?.FileSharer;
+  if (FS) {
+    try {
+      await FS.save({
+        filename: nama,
+        contentType: "application/json",
+        base64Data: btoa(unescape(encodeURIComponent(isi))),
+        android: { saveDirectory: "downloads", relativePath: "Download/CatatanSetoran" }
+      });
+      alert(`Tersimpan di folder Download/CatatanSetoran:\n${nama}`);
+    } catch (e) {
+      alert("Gagal menyimpan file: " + (e?.message || e));
+    }
     return;
   }
   const a = document.createElement("a");
@@ -958,6 +1034,73 @@ async function eksporData() {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+async function segarkan() {
+  const [baru] = await Promise.all([periksaAturan(), new Promise(r => setTimeout(r, 700))]);
+  await muatHari();
+  tampil();
+  if (baru) infoAturan();
+}
+
+function pasangTarikRefresh() {
+  const el = document.createElement("div");
+  el.className = "ptr";
+  el.innerHTML = `<div class="bulat">${ikon("muat", 22)}</div>`;
+  document.body.appendChild(el);
+  const BATAS = 70;
+  let awal = null, tarik = 0, sibuk = false;
+  const tampilkan = (y, putar) => {
+    el.style.top = $(".atas").offsetHeight + 6 + "px";
+    el.style.opacity = putar ? 1 : Math.min(1, y / BATAS);
+    el.style.transform = `translateY(${putar ? 10 : Math.min(y, BATAS) * 0.6 - 30}px)`;
+  };
+  document.addEventListener("touchstart", e => {
+    const a = document.activeElement;
+    const mengetik = a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName);
+    awal = (sibuk || window.scrollY > 0 || !$("#sheet").hidden || mengetik || document.querySelector(".welcome") || e.touches.length !== 1)
+      ? null : e.touches[0].clientY;
+    tarik = 0;
+  }, { passive: true });
+  document.addEventListener("touchmove", e => {
+    if (awal === null) return;
+    tarik = e.touches[0].clientY - awal;
+    if (tarik > 0) tampilkan(tarik, false); else el.style.opacity = 0;
+  }, { passive: true });
+  document.addEventListener("touchend", async () => {
+    if (awal === null) return;
+    awal = null;
+    if (tarik < BATAS) { el.style.opacity = 0; return; }
+    sibuk = true;
+    el.classList.add("putar");
+    tampilkan(BATAS, true);
+    try { await segarkan(); } catch (e) {}
+    el.classList.remove("putar");
+    el.style.opacity = 0;
+    sibuk = false;
+  });
+}
+
+function toast(teks) {
+  let t = $("#toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; document.body.appendChild(t); }
+  t.textContent = teks;
+  t.hidden = false;
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => (t.hidden = true), 2000);
+}
+
+function pasangTombolKembali() {
+  const App = window.Capacitor?.Plugins?.App;
+  if (!App) return;
+  let terakhir = 0;
+  App.addListener("backButton", () => {
+    if (!$("#sheet").hidden) { tutupSheet(); return; }
+    if (document.querySelector(".welcome")) { App.exitApp(); return; }
+    if (tab !== "beranda") { tab = "beranda"; tampil(); return; }
+    if (Date.now() - terakhir < 2000) { App.exitApp(); return; }
+    terakhir = Date.now();
+    toast("Tekan sekali lagi untuk keluar");
+  });
+}
 async function muatAturanLokal() {
   const d = (await DB.ambil("pengaturan", "aturan"))?.v;
   if (aturanValid(d)) pakaiAturan(d);
@@ -993,11 +1136,11 @@ async function kirimPing() {
   try {
     let id = (await DB.ambil("pengaturan", "installId"))?.v;
     if (!id) { id = uuid(); await DB.simpan("pengaturan", { k: "installId", v: id }); }
-    const hari = kunciHari();
-    if ((await DB.ambil("pengaturan", "pingTerakhir"))?.v === hari) return;
-    await fetch(URL_PING, { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ id }) });
-    await DB.simpan("pengaturan", { k: "pingTerakhir", v: hari });
+    const sekarang = Date.now();
+    const terakhir = (await DB.ambil("pengaturan", "pingTerakhir"))?.v || 0;
+    if (sekarang - terakhir < 10 * 60 * 1000) return;
+    await fetch(URL_PING, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+    await DB.simpan("pengaturan", { k: "pingTerakhir", v: sekarang });
   } catch (e) {}
 }
 
@@ -1049,9 +1192,17 @@ function renderPengaturan() {
       <div class="info" id="pAturanInfo"></div>
     </section>
     <section class="kartu"><h2>Data</h2>
-      <button class="pucat" id="pEkspor">${ikon("unduh")} Ekspor data (JSON)</button>
-      <button class="pucat" id="pImpor">${ikon("unggah")} Impor data (JSON)</button>
+      <button class="pucat" id="pEkspor">${ikon("unduh")} Ekspor data</button>
+      <button class="pucat" id="pImpor">${ikon("unggah")} Impor data</button>
       <button class="pucat" id="pReset" style="color:var(--merah)">${ikon("hapus")} Hapus semua data</button>
+    </section>
+    <section class="kartu tentang-aplikasi">
+      <h2>Tentang Aplikasi</h2>
+      <p>Aplikasi khusus pengemudi Bluebird untuk catatan keuangan harian dan perhitungan pendapatan bulanan.</p>
+      <div class="tentang-footer">
+        <span>Design by arlandojunior</span>
+        <span>©2026 apikabe.com</span>
+      </div>
     </section>`;
 
   $("#pSimpan").onclick = async () => {
@@ -1121,15 +1272,14 @@ async function renderRekap() {
                     keluar: a.keluar + b.keluar
                 }));
             const bonus = mode === "bulanan" ? hitungBonus(hs) : 0;
-            let bmk = 0, sBonus = "", sBmk = "";
+            
+                        let bmk = 0;
             if (mode === "bulanan") {
-                const [y, m] = k.split("-").map(Number), hariIni = kunciHari();
                 const mulaiBmk = k + "-" + String(BMK_MULAI).padStart(2, "0");
                 const hsBmk = semua.filter(h => periodeBmk(h.tanggal) === mulaiBmk);
                 bmk = hsBmk.length ? hitungBmk(hsBmk).nominal : 0;
-                if (hariIni <= kunciHari(new Date(y, m, 0))) sBonus = " (sementara)";
-                if (hariIni <= kunciHari(new Date(y, m, BMK_MULAI - 1))) sBmk = " (sementara)";
             }
+            
             const masuk = r.komisi + r.absensi + r.tips + bonus + bmk;
             const bersih = masuk - r.keluar;
             const argo = hs.reduce((s, h) => s + h.argo, 0);
@@ -1157,7 +1307,7 @@ async function renderRekap() {
         <div class="dua">
           <div class="kol masuk"><small>Pemasukan</small><strong>${rp(masuk)}</strong>
             <dl><dt>Komisi</dt><dd>${rp(r.komisi)}</dd><dt>Subkom</dt><dd>${rp(r.absensi)}</dd><dt>Tips</dt><dd>${rp(r.tips)}</dd>
-          ${mode === "bulanan" ? `<dt>Bonus${sBonus}</dt><dd>${rp(bonus)}</dd><dt>BMK${sBmk}</dt><dd>${rp(bmk)}</dd>` : ""}</dl></div>
+          ${mode === "bulanan" ? `<dt>Bonus</dt><dd>${rp(bonus)}</dd><dt>BMK</dt><dd>${rp(bmk)}</dd>` : ""}</dl></div>
           <div class="kol keluar"><small>Pengeluaran</small><strong>${rp(r.keluar)}</strong></div>
         </div></summary>
         <dl class="rinci"><dt>Total argo</dt><dd>${rp(argo)}</dd>${rinci || "<dt>Tidak ada pengeluaran</dt><dd></dd>"}</dl>
@@ -1175,6 +1325,13 @@ async function renderRekap() {
         kartuTarget(mode, semua) +
         (kartu ||
             '<p class="kosong">Belum ada catatan. Isi argo di Beranda, rekap muncul di sini.</p>');
+
+    $("#tgtOk")?.addEventListener("click", () => {
+        const d = Math.floor(Number($("#tgtHari").value));
+        TARGET_HARI[mode] = $("#tgtHari").value;
+        $("#tgtHasil").innerHTML = d >= 1 ? hasilTarget(mode, semua, d) : "Isi jumlah hari kerja dulu, contoh: 10.";
+    });
+    if (TARGET_HARI[mode]) $("#tgtOk")?.click();
 }
 
 /* ---- Navigasi & mulai ---- */
@@ -1232,4 +1389,7 @@ async function mulaiAplikasi() {
         if (baru) { tab === "beranda" ? perbarui() : tampil(); infoAturan(); }
     });
     kirimPing();
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") kirimPing(); });
+    pasangTarikRefresh();
+    pasangTombolKembali();
 })();
