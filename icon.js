@@ -24,7 +24,9 @@ const IKON = {
   sim: '<path d="M3 5h18v14H3zM7 11a2 2 0 1 0 4 0 2 2 0 0 0-4 0zM6.5 16c.5-1.5 1.5-2 2.5-2s2 .5 2.5 2M14 10h4M14 14h4"/>',
   atur: '<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
   unduh: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
-  unggah: '<path d="M12 21V9M7 14l5-5 5 5M4 3h16"/>'
+  unggah: '<path d="M12 21V9M7 14l5-5 5 5M4 3h16"/>',
+  logo: '<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><title>finance</title><path fill="currentColor" d="M5.116 20q-.691 0-1.153-.462T3.5 18.384V3h1v15.385q0 .23.192.423t.423.192H20.5v1zm2.269-3.5V9.192h2V16.5zm4.5 0V4.192h2V16.5zm4.5 0v-3.308h2V16.5z"/></svg>',
+  muat: '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>'
 };
 
 const ikon = (nama, ukuran = 20) =>
