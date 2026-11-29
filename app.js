@@ -321,8 +321,8 @@ const KATEGORI = [
 
 const BMK_MULAI = 6;
 const APP_VERSI = 1;
-const URL_ATURAN = "https://GANTI-ALAMAT/aturan.json";
-const URL_PING = "https://GANTI-ALAMAT/ping.php";
+const URL_ATURAN = "https://apikabe.com/catatan-keuangan-bb/api/aturan.json";
+const URL_PING   = "https://apikabe.com/catatan-keuangan-bb/api/ping.php";
 let ATURAN = [{ berlaku: "2000-01-01", planning: PLANNING }];
 let INFO_ATURAN = { versi: 0, diperbarui: "", catatan: "" };
 
@@ -601,7 +601,7 @@ function layarSelamatDatang() {
         <button id="wOk">OK</button>
         <button class="pucat" id="wImpor">${ikon("unggah")} Pulihkan dari file cadangan</button>
       </div>
-      <div class="welcome-footer">Versi 1.2</div>`;
+      <div class="welcome-footer">© 2026 apikabe.com</div>`;
     document.body.appendChild(el);
     $("#wImpor").onclick = pilihFileImpor;
     $("#wOk").onclick = async () => {
@@ -1051,7 +1051,7 @@ function renderPengaturan() {
       <p>Aplikasi khusus pengemudi Bluebird untuk catatan keuangan harian dan perhitungan pendapatan bulanan.</p>
       <div class="tentang-footer">
         <span>Design by arlandojunior</span>
-        <span>©2026 apikabe.com</span>
+        <span>© 2026 apikabe.com</span>
       </div>
     </section>`;
 
@@ -1275,13 +1275,19 @@ async function mulaiAplikasi() {
   NAMA = (await DB.ambil("pengaturan", "nama"))?.v || "";
   const m = (await DB.ambil("pengaturan", "masaKerja"))?.v;
   MASA = m?.mulai ? m : { mulai: kunciHari() };
-  if (!NAMA || !m?.mulai) await layarSelamatDatang();
+  const awal = !NAMA || !m?.mulai;
+  if (awal) await layarSelamatDatang();
   await muatHari();
   tampil();
+  if (awal) bukaSheet(`<h2>Tips mulai mencatat</h2>
+    <p>Aplikasi bisa bekerja maksimal jika data diisi sejak tanggal 1 tiap bulan dan tidak ada hari yang terlewat. Kalau mulai di pertengahan bulan atau ada hari kosong, total argo, bonus, dan rata-rata BMK di Rekap bisa tidak sesuai kenyataan.</p>
+    <p>Sudah terlanjur? Pakai tab Kalkulator, cukup isi angka dari aplikasi resmi Bluebird.</p>
+    <button data-tutup>Mengerti</button>`);
 }
 
 (async () => {
   navigator.storage?.persist?.();
+  new ResizeObserver(() => document.documentElement.style.setProperty("--head", $(".atas").offsetHeight + "px")).observe($(".atas"));
   document.querySelector('[data-tab="beranda"]').innerHTML = ikon("beranda", 22) + "Beranda";
   document.querySelector('[data-tab="rekap"]').innerHTML = ikon("rekap", 22) + "Rekap";
   document.querySelector('[data-tab="kalkulator"]').innerHTML = ikon("kalkulator", 22) + "Kalkulator";  
@@ -1292,8 +1298,9 @@ async function mulaiAplikasi() {
   await muatAturanLokal();
   await mulaiAplikasi();
 
+  const versiLama = INFO_ATURAN.versi;
   periksaAturan().then(baru => {
-    if (baru) { tab === "beranda" ? perbarui() : tampil(); infoAturan(); }
+    if (baru) { tab === "beranda" ? perbarui() : tampil(); if (versiLama > 0) infoAturan(); }
   });
   kirimPing();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") kirimPing(); });
