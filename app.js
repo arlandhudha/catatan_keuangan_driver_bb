@@ -1309,7 +1309,10 @@ async function mulaiAplikasi() {
 
 (async () => {
   navigator.storage?.persist?.();
-  new ResizeObserver(() => document.documentElement.style.setProperty("--head", $(".atas").offsetHeight + "px")).observe($(".atas"));
+  const ukurHeader = () => document.documentElement.style.setProperty("--head", $(".atas").offsetHeight + "px");
+  new ResizeObserver(ukurHeader).observe($(".atas"), { box: "border-box" });
+  window.addEventListener("resize", ukurHeader);
+  setTimeout(ukurHeader, 300);
   document.querySelector('[data-tab="beranda"]').innerHTML = ikon("beranda", 22) + "Beranda";
   document.querySelector('[data-tab="rekap"]').innerHTML = ikon("rekap", 22) + "Rekap";
   document.querySelector('[data-tab="kalkulator"]').innerHTML = ikon("kalkulator", 22) + "Kalkulator";  
