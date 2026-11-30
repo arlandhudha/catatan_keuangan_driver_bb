@@ -984,14 +984,15 @@ const uuid = () => crypto.randomUUID ? crypto.randomUUID()
 async function kirimPing() {
   if (URL_PING.includes("GANTI")) return;
   try {
-    const id = (await DB.ambil("pengaturan", "installId"))?.v;
-    for (const s of ["hari", "pengaturan", "template"]) await DB.bersih(s);
-    if (id) await DB.simpan("pengaturan", { k: "installId", v: id });
+    let id = (await DB.ambil("pengaturan", "installId"))?.v;
+    if (!id) { id = uuid(); await DB.simpan("pengaturan", { k: "installId", v: id }); }
     const sekarang = Date.now();
     const terakhir = (await DB.ambil("pengaturan", "pingTerakhir"))?.v || 0;
-    if (sekarang - terakhir < 10 * 60 * 1000) return;
-    await fetch(URL_PING, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
-    await DB.simpan("pengaturan", { k: "pingTerakhir", v: sekarang });
+    if (sekarang - terakhir < 30 * 24 * 60 * 60 * 1000) return;
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+    const r = await fetch(URL_PING, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }), signal: c.signal });
+    clearTimeout(t);
+    if (r.ok) await DB.simpan("pengaturan", { k: "pingTerakhir", v: sekarang });
   } catch (e) {}
 }
 
@@ -1100,7 +1101,9 @@ function renderPengaturan() {
       <button id="yaReset" class="bahaya">${ikon("hapus")} Ya, hapus semua</button>
       <button class="pucat" data-tutup>Batal</button>`);
     $("#yaReset").onclick = async () => {
+      const id = (await DB.ambil("pengaturan", "installId"))?.v;
       for (const s of ["hari", "pengaturan", "template"]) await DB.bersih(s);
+      if (id) await DB.simpan("pengaturan", { k: "installId", v: id });
       tutupSheet();
       tab = "beranda"; mode = "harian"; tanggalAktif = kunciHari();
       await mulaiAplikasi();
@@ -1322,7 +1325,6 @@ async function mulaiAplikasi() {
   periksaAturan().then(baru => {
     if (baru) { tab === "beranda" ? perbarui() : tampil(); if (versiLama > 0) infoAturan(); }
   });
-  kirimPing();
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") kirimPing(); });
+  setTimeout(kirimPing, 5000);
   pasangTarikRefresh();
 })();
