@@ -688,7 +688,32 @@ body {
     color: var(--redup);
 }
 
-.hari-kas { border-top: 1px solid var(--garis); }
-.hari-kas > summary { padding: 10px 0; gap: 10px; }
-.tgl-kas { flex: 1; display: grid; }
-.hari-kas:not([open]) .rot { transform: none; }
+.hari-kas {
+    border-top: 1px solid var(--garis);
+}
+.hari-kas > summary {
+    padding: 10px 0;
+    gap: 10px;
+}
+.tgl-kas {
+    flex: 1;
+    display: grid;
+}
+.hari-kas:not([open]) .rot {
+    transform: none;
+}
+
+.lbl-masuk {
+    color: var(--hijau);
+}
+.lbl-keluar {
+    color: var(--merah);
+}
+.seg button[data-kjenis="masuk"].aktif {
+    background: var(--hijau);
+    border-color: var(--hijau);
+}
+.seg button[data-kjenis="keluar"].aktif {
+    background: var(--merah);
+    border-color: var(--merah);
+}
