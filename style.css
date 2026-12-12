@@ -38,7 +38,8 @@ body {
         "Segoe UI",
         Roboto,
         sans-serif;
-        padding: var(--head, calc(var(--atas) + var(--header-h))) 0 calc(var(--bawah) + 60px);
+    padding: var(--head, calc(var(--atas) + var(--header-h))) 0
+        calc(var(--bawah) + 60px);
     font-variant-numeric: tabular-nums;
 }
 
@@ -324,7 +325,7 @@ li .nilai {
     background: #fff;
     border-top: 1px solid var(--garis);
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
 }
 .nav button {
     background: transparent;
@@ -333,7 +334,7 @@ li .nilai {
     min-height: 60px;
     flex-direction: column;
     gap: 2px;
-    font-size: 12px;
+    font-size: 11px;
 }
 .nav button.aktif {
     color: var(--biru2);
@@ -357,7 +358,9 @@ li .nilai {
     border-color: var(--biru2);
 }
 
-.seg.dua-tab { grid-template-columns: repeat(2, 1fr); }
+.seg.dua-tab {
+    grid-template-columns: repeat(2, 1fr);
+}
 
 /* === REKAP === */
 .rekap .total {
@@ -648,3 +651,44 @@ body {
     z-index: 40;
     pointer-events: none;
 }
+
+.bulan-kas {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 17px;
+}
+.sumber {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--redup);
+}
+.plus {
+    color: var(--hijau);
+}
+.min {
+    color: var(--merah);
+}
+
+.kas-ringkas {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    list-style: none;
+}
+.kas-ringkas::-webkit-details-marker {
+    display: none;
+}
+.hari-kas h3 {
+    font-size: 14px;
+    margin: 12px 0 2px;
+    color: var(--redup);
+}
+
+.hari-kas { border-top: 1px solid var(--garis); }
+.hari-kas > summary { padding: 10px 0; gap: 10px; }
+.tgl-kas { flex: 1; display: grid; }
+.hari-kas:not([open]) .rot { transform: none; }
