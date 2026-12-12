@@ -320,22 +320,10 @@ const KATEGORI = [
   { id: "lain", nama: "Lain-lain", ikon: "lain" }
 ];
 
-const KATEGORI_KAS = {
-  masuk: [
-    { id: "bonus", nama: "Bonus lain", ikon: "plus" },
-    { id: "lain", nama: "Lain-lain", ikon: "lain" }
-  ],
-  keluar: [
-    { id: "rumah", nama: "Kebutuhan rumah tangga", ikon: "beranda" },
-    { id: "makan", nama: "Makan + jajan", ikon: "makan" },
-    { id: "pulsa", nama: "Pulsa dan internet", ikon: "hp" },
-    { id: "transport", nama: "Transportasi", ikon: "transportasi" },
-    { id: "kesehatan", nama: "Kesehatan", ikon: "health" },
-    { id: "cicilan", nama: "Cicilan", ikon: "hutang" },
-    { id: "lain", nama: "Lain-lain", ikon: "lain" }
-  ]
-};
+let KATEGORI_KAS = { masuk: [], keluar: [] };
+
 const BMK_MULAI = 6;
+const TANGGAL_CAIR = 10; // tanggal bonus bulanan dan BMK masuk, di bulan berikutnya
 const APP_VERSI = 1;
 const URL_ATURAN = "https://apikabe.com/catatan-keuangan-bb/api/aturan.json";
 const URL_PING   = "https://apikabe.com/catatan-keuangan-bb/api/ping.php";
@@ -718,6 +706,7 @@ function tambah(k) {
 
 function renderBeranda() {
   $("#saldoSticky").hidden = false;
+  $("#hasil").hidden = false;
   $("#view").innerHTML = `
     <section class="kartu-rincian" id="rincian"></section>
     <section class="kartu">
@@ -1080,6 +1069,7 @@ function renderPengaturan() {
       <button class="pucat" id="pCekAturan">Periksa pembaruan aturan</button>
       <div class="info" id="pAturanInfo"></div>
     </section>
+    <section class="kartu" id="kKatKas"></section>
     <section class="kartu">
       <h2>Data</h2>
       <button class="pucat" id="pEkspor">${ikon("unduh")} Ekspor data</button>
@@ -1109,6 +1099,7 @@ function renderPengaturan() {
     $("#pInfo").textContent = "Tersimpan.";
   };
   $("#pEkspor").onclick = eksporData;
+  renderKatKas();
   $("#pCekAturan").onclick = async () => {
     $("#pAturanInfo").textContent = "Memeriksa...";
     const baru = await periksaAturan();
@@ -1207,7 +1198,7 @@ async function renderRekap() {
 
 let KAS_BULAN = kunciHari().slice(0, 7), KAS_JENIS = "keluar";
 const geserBulan = (b, n) => { const [y, m] = b.split("-").map(Number); return kunciHari(new Date(y, m - 1 + n, 1)).slice(0, 7); };
-const opsiKas = (jenis, pilih) => KATEGORI_KAS[jenis].map(c => `<option value="${c.id}" ${c.id === pilih ? "selected" : ""}>${c.nama}</option>`).join("");
+const opsiKas = (jenis, pilih) => KATEGORI_KAS[jenis].map(c => `<option value="${c.id}" ${c.id === pilih ? "selected" : ""}>${esc(c.nama)}</option>`).join("");
 
 async function ambilKas() {
   const semuaHari = await DB.semua("hari"), manual = await DB.semua("kas"), out = [];
@@ -1228,19 +1219,65 @@ async function ambilKas() {
     (perBulan[h.tanggal.slice(0, 7)] ??= []).push(h);
     (perPeriode[periodeBmk(h.tanggal)] ??= []).push(h);
   });
-  Object.entries(perBulan).forEach(([bln, hs]) => {
+  
+    Object.entries(perBulan).forEach(([bln, hs]) => {
     const [y, m] = bln.split("-").map(Number);
-    tambahAuto(kunciHari(new Date(y, m, 0)), "masuk", "Bonus bulanan", "plus", hitungBonus(hs));
+    tambahAuto(kunciHari(new Date(y, m, TANGGAL_CAIR)), "masuk", "Bonus bulanan", "plus", hitungBonus(hs));
   });
   Object.entries(perPeriode).forEach(([awal, hs]) => {
     const a = tglDari(awal);
     hs.sort((x, z) => z.tanggal.localeCompare(x.tanggal));
-    tambahAuto(kunciHari(new Date(a.getFullYear(), a.getMonth() + 1, BMK_MULAI - 1)), "masuk", "BMK", "plus", hitungBmk(hs).nominal);
+    tambahAuto(kunciHari(new Date(a.getFullYear(), a.getMonth() + 1, TANGGAL_CAIR)), "masuk", "BMK", "plus", hitungBmk(hs).nominal);
   });
 
   manual.forEach(k => out.push({ ...k, auto: false }));
   return out;
 }
+
+async function muatKategoriKas() {
+  const d = (await DB.ambil("pengaturan", "kategoriKas"))?.v;
+  KATEGORI_KAS = { masuk: d?.masuk || [], keluar: d?.keluar || [] };
+}
+const simpanKategoriKas = () => DB.simpan("pengaturan", { k: "kategoriKas", v: KATEGORI_KAS });
+const namaKas = x => x.auto ? x.nama : (KATEGORI_KAS[x.jenis].find(c => c.id === x.kat)?.nama || "Tanpa kategori");
+
+function renderKatKas() {
+  const kotak = $("#kKatKas");
+  if (!kotak) return;
+  const blok = (jenis, judul) => `<label>${judul}</label>
+    <ul>${KATEGORI_KAS[jenis].map(c => `<li><span class="nama">${esc(c.nama)}</span>
+      <button class="kecil biru" data-kk="ubah:${jenis}:${c.id}" aria-label="Ubah">${ikon("edit")}</button>
+      <button class="kecil" data-kk="hapus:${jenis}:${c.id}" aria-label="Hapus">${ikon("hapus")}</button></li>`).join("")
+      || '<li class="kosong">Belum ada kategori.</li>'}</ul>
+    <div class="baris dua"><input id="kk-${jenis}" maxlength="30" placeholder="Nama kategori baru">
+      <button data-kk="tambah:${jenis}" aria-label="Tambah kategori">${ikon("plus")}</button></div>`;
+  kotak.innerHTML = `<h2>Kategori Buku Kas</h2>
+    <p class="kosong">Isi sesuai kebutuhanmu. Kategori ini hanya dipakai di tab Buku Kas.</p>
+    ${blok("masuk", "Kategori pemasukan")}${blok("keluar", "Kategori pengeluaran")}`;
+  kotak.onclick = async e => {
+    const t = e.target.closest("[data-kk]");
+    if (!t) return;
+    const [aksi, jenis, id] = t.dataset.kk.split(":");
+    const daftar = KATEGORI_KAS[jenis];
+    if (aksi === "tambah") {
+      const nama = $("#kk-" + jenis).value.trim();
+      if (!nama) { $("#kk-" + jenis).focus(); return; }
+      daftar.push({ id: "k" + Date.now().toString(36), nama });
+    } else if (aksi === "ubah") {
+      const c = daftar.find(x => x.id === id);
+      const baru = prompt("Nama kategori:", c.nama);
+      if (!baru || !baru.trim()) return;
+      c.nama = baru.trim().slice(0, 30);
+    } else if (aksi === "hapus") {
+      const c = daftar.find(x => x.id === id);
+      if (!confirm(`Hapus kategori "${c.nama}"? Catatan lama yang memakainya akan tampil sebagai "Tanpa kategori".`)) return;
+      KATEGORI_KAS[jenis] = daftar.filter(x => x.id !== id);
+    }
+    await simpanKategoriKas();
+    renderKatKas();
+  };
+}
+
 
 let KAS_RINCI_BUKA = true;
 let KAS_HARI_BUKA = new Set();
@@ -1253,16 +1290,16 @@ function rekapKartu(semua) {
   if (!bulanList.length) return '<section class="kartu"><h2>Rekap</h2><p class="kosong">Belum ada data.</p></section>';
   const total = (arr, j) => arr.filter(x => x.jenis === j).reduce((s, x) => s + x.nominal, 0);
 
-  const kelompok = (arr, jenis) => {
+    const kelompok = (arr, jenis) => {
     const g = {};
-    arr.filter(x => x.jenis === jenis).forEach(x => {
-      const kat = x.auto ? null : (KATEGORI_KAS[jenis].find(c => c.id === x.kat) || { nama: "Lain-lain", ikon: "lain" });
-      const kunci = x.auto ? "t|" + x.nama : "p|" + (x.kat || "lain");
-      (g[kunci] ??= { nama: x.auto ? x.nama : kat.nama, ikon: x.auto ? x.ikon : kat.ikon, sumber: x.auto ? "Dari taksi" : "Pribadi", n: 0 }).n += x.nominal;
-    });
-    const jml = total(arr, jenis);
-    return Object.values(g).sort((a, b) => b.n - a.n).map(v =>
-      `<li>${ikon(v.ikon)}<span class="nama">${v.nama}<span class="sumber">${v.sumber} · ${Math.round(v.n / jml * 100)}%</span></span><span class="nilai">${rp(v.n)}</span></li>`).join("")
+    arr.filter(x => x.jenis === jenis).forEach(x => { const n = namaKas(x); g[n] = (g[n] || 0) + x.nominal; });
+    return Object.entries(g).sort((a, b) => b[1] - a[1])
+      .map(([n, v]) => 
+        `<li><span class="nama">${esc(n)}
+             </span>
+            <span class="nilai ${jenis === "masuk" ? "plus" : "min"}">${rp(v)}
+            </span>
+          </li>`).join("")
       || '<li class="kosong">Belum ada.</li>';
   };
 
@@ -1272,12 +1309,13 @@ function rekapKartu(semua) {
     const pred = arr.some(x => x.tanggal > hariIni) ? '<div class="info">Termasuk catatan prediksi (tanggal setelah hari ini).</div>' : "";
     return `<details class="hari-kas" data-rekap="${id}" ${KAS_REKAP_BUKA.has(id) ? "open" : ""}>
       <summary class="kas-ringkas">
-        <span class="tgl-kas"><b>${judul}</b><span class="sumber">Masuk ${rp(m)} · Keluar ${rp(k)}</span></span>
+        <span class="tgl-kas"><b>${judul}</b>
+        <span class="sumber"><span class="plus">Masuk ${rp(m)}</span> · <span class="min">Keluar ${rp(k)}</span></span></span>
         <span class="nilai ${m - k < 0 ? "min" : "plus"}">${rp(m - k)}</span>
         <span class="rot">${ikon("bawah", 18)}</span>
       </summary>${rata}${pred}
-      <label>Pemasukan per sumber</label><ul>${kelompok(arr, "masuk")}</ul>
-      <label>Pengeluaran per kategori (terbesar di atas)</label><ul>${kelompok(arr, "keluar")}</ul>
+      <label class="lbl-masuk">Pemasukan</label><ul>${kelompok(arr, "masuk")}</ul>
+      <label class="lbl-keluar">Pengeluaran</label><ul>${kelompok(arr, "keluar")}</ul>
     </details>`;
   };
 
@@ -1286,8 +1324,9 @@ function rekapKartu(semua) {
     ${bulanList.map(b => item(b, fmt(b, { month: "long", year: "numeric" }), perBulan[b], 1)).join("")}
   </section>`;
 }
+
 async function renderKas() {
-  $("#hasil").hidden = true;
+  $("#saldoSticky").hidden = true;
   const hariIni = kunciHari(), semua = await ambilKas();
   const nilai = x => (x.jenis === "masuk" ? x.nominal : -x.nominal);
   const jumlah = arr => arr.reduce((s, x) => s + nilai(x), 0);
@@ -1309,10 +1348,9 @@ async function renderKas() {
       || '<li class="kosong">Belum ada.</li>';
   };
 
-  const baris = x => {
-    const k = x.auto ? null : (KATEGORI_KAS[x.jenis].find(c => c.id === x.kat) || { nama: "Lain-lain", ikon: "lain" });
-    const sub = [x.auto ? "Dari taksi" : "", x.tanggal > hariIni ? "Prediksi" : "", !x.auto && x.catatan ? esc(x.catatan) : ""].filter(Boolean).join(" · ");
-    return `<li>${ikon(x.auto ? x.ikon : k.ikon)}<span class="nama">${x.auto ? x.nama : k.nama}${sub ? `<span class="sumber">${sub}</span>` : ""}</span>
+    const baris = x => {
+    const sub = [x.tanggal > hariIni ? "Prediksi" : "", !x.auto && x.catatan ? esc(x.catatan) : ""].filter(Boolean).join(" · ");
+    return `<li><span class="nama">${esc(namaKas(x))}${sub ? `<span class="sumber">${sub}</span>` : ""}</span>
       <span class="nilai ${x.jenis === "masuk" ? "plus" : "min"}">${x.jenis === "masuk" ? "+" : "-"}${rp(x.nominal)}</span>
       ${x.auto ? "" : `<button class="kecil biru" data-kedit="${x.id}" aria-label="Ubah">${ikon("edit")}</button>`}</li>`;
   };
@@ -1325,7 +1363,7 @@ async function renderKas() {
     return `<details class="hari-kas" data-tgl="${tgl}" ${KAS_HARI_BUKA.has(tgl) ? "open" : ""}>
       <summary class="kas-ringkas">
         <span class="tgl-kas"><b>${fmt(tgl, { weekday: "long", day: "numeric", month: "long" })}</b>
-          <span class="sumber">Masuk ${rp(m)} · Keluar ${rp(k)}${tgl > hariIni ? " · Prediksi" : ""}</span></span>
+        <span class="sumber"><span class="plus">Masuk ${rp(m)}</span> · <span class="min">Keluar ${rp(k)}</span>${tgl > hariIni ? " · Prediksi" : ""}</span></span>
         <span class="nilai ${m - k < 0 ? "min" : "plus"}">${rp(m - k)}</span>
         <span class="rot">${ikon("bawah", 18)}</span>
       </summary>
@@ -1334,6 +1372,17 @@ async function renderKas() {
   const tglAwal = hariIni.slice(0, 7) === KAS_BULAN ? hariIni : KAS_BULAN + "-01";
   const namaBulan = fmt(KAS_BULAN, { month: "long", year: "numeric" });
 
+  const formKas = KATEGORI_KAS[KAS_JENIS].length ? `
+      <label for="kTgl">Tanggal</label>
+      <input id="kTgl" type="date" value="${tglAwal}">
+      <label for="kKat">Kategori</label>
+      <select id="kKat">${opsiKas(KAS_JENIS)}</select>
+      <label for="kNom">Nominal</label>
+      <input id="kNom" inputmode="numeric" placeholder="0">
+      <input id="kCat" maxlength="60" placeholder="Catatan (boleh kosong)">
+      <button id="kTambah">${ikon("plus")} Tambah</button>` : `
+      <div class="info">Kategori ${KAS_JENIS === "masuk" ? "pemasukan" : "pengeluaran"} belum diisi. Isi dulu di Pengaturan, lalu kembali ke Buku Kas.</div>
+      <button id="kKePengaturan">${ikon("atur")} Isi kategori di Pengaturan</button>`;
   $("#view").innerHTML = `
     <section class="kartu">
       <div class="kol netral"><small>Total saldo (termasuk prediksi)</small><strong style="font-size:28px">${rp(total)}</strong></div>
@@ -1359,14 +1408,7 @@ async function renderKas() {
         <button data-kjenis="masuk" class="${KAS_JENIS === "masuk" ? "aktif" : ""}">Pemasukan</button>
         <button data-kjenis="keluar" class="${KAS_JENIS === "keluar" ? "aktif" : ""}">Pengeluaran</button>
       </div>
-      <label for="kTgl">Tanggal</label>
-      <input id="kTgl" type="date" value="${tglAwal}">
-      <label for="kKat">Kategori</label>
-      <select id="kKat">${opsiKas(KAS_JENIS)}</select>
-      <label for="kNom">Nominal</label>
-      <input id="kNom" inputmode="numeric" placeholder="0">
-      <input id="kCat" maxlength="60" placeholder="Catatan (boleh kosong)">
-      <button id="kTambah">${ikon("plus")} Tambah</button>
+      ${formKas}
     </section>
     <details class="kartu" id="kRinci" ${KAS_RINCI_BUKA ? "open" : ""}>
       <summary class="kas-ringkas"><h2>Rincian harian</h2><span class="rot">${ikon("bawah", 18)}</span></summary>
@@ -1382,14 +1424,17 @@ async function renderKas() {
     d.open ? KAS_REKAP_BUKA.add(d.dataset.rekap) : KAS_REKAP_BUKA.delete(d.dataset.rekap);
   }));
   
-  pasangAngka($("#kNom"), () => {});
+  if ($("#kNom")) pasangAngka($("#kNom"), () => {});
   $("#view").onclick = async e => {
-    const t = e.target.closest("[data-kjenis],[data-kedit],#kTambah,#kKiri,#kKanan");
+    const t = e.target.closest("[data-kjenis],[data-kedit],#kTambah,#kKiri,#kKanan,#kKePengaturan");
     if (!t) return;
-    if (t.dataset.kjenis) {
+    
+        if (t.dataset.kjenis) {
       KAS_JENIS = t.dataset.kjenis;
-      document.querySelectorAll("[data-kjenis]").forEach(b => b.classList.toggle("aktif", b.dataset.kjenis === KAS_JENIS));
-      $("#kKat").innerHTML = opsiKas(KAS_JENIS);
+      renderKas();
+    } else if (t.id === "kKePengaturan") {
+      tab = "pengaturan"; tampil();
+      setTimeout(() => $("#kKatKas")?.scrollIntoView({ behavior: "smooth" }), 80);
     } else if (t.dataset.kedit) {
       sheetKas(Number(t.dataset.kedit));
     } else if (t.id === "kKiri" || t.id === "kKanan") {
@@ -1539,6 +1584,7 @@ document.addEventListener("click", e => {
 });
 
 async function mulaiAplikasi() {
+  await muatKategoriKas();
   NAMA = (await DB.ambil("pengaturan", "nama"))?.v || "";
   const m = (await DB.ambil("pengaturan", "masaKerja"))?.v;
   MASA = m?.mulai ? m : { mulai: kunciHari() };
